@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TripNest — Discover the world</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Public+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink:#0F2740;
+  --ink-2:#163A5C;
+  --ink-3:#1E4A73;
+  --parchment:#F3ECD9;
+  --parchment-2:#EAE0C8;
+  --parchment-3:#DFD2AC;
+  --brass:#C89B3C;
+  --brass-l:#E0BE6C;
+  --coral:#E4572E;
+  --coral-d:#C2431F;
+  --text-dark:#12202B;
+  --text-mute:#4B5D6B;
+  --text-light:#F3ECD9;
+  --ok:#3C8558;
+  --font-display:'Fraunces', serif;
+  --font-body:'Public Sans', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+  --radius:14px;
+  --shadow: 0 10px 30px -12px rgba(15,39,64,.35);
+  --bg: var(--parchment);
+  --bg-2: var(--parchment-2);
+  --card: #FFFDF6;
+  --fg: var(--text-dark);
+  --fg-mute: var(--text-mute);
+  --nav-bg: var(--ink);
+  --nav-fg: var(--parchment);
+  --border: rgba(15,39,64,.14);
+}
+body.dark-mode{
+  --bg:#0B2036;
+  --bg-2:#0F2740;
+  --card:#122E48;
+  --fg: var(--parchment);
+  --fg-mute:#A9BBCB;
+  --nav-bg:#081524;
+  --nav-fg: var(--parchment);
+  --border: rgba(243,236,217,.14);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font-body);
+  transition:background .25s ease, color .25s ease;
+  min-height:100vh;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;line-height:1.1;}
+p{margin:0;}
+::selection{background:var(--brass);color:var(--ink);}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;} }
+
+.container{max-width:1180px;margin:0 auto;padding:0 24px;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--brass);
+  font-weight:700;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  padding:13px 24px;border-radius:999px;border:2px solid transparent;
+  font-weight:700;font-size:14.5px;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--coral);color:#fff;box-shadow:0 8px 20px -8px rgba(228,87,46,.6);}
+.btn-primary:hover{background:var(--coral-d);}
+.btn-brass{background:var(--brass);color:var(--ink);}
+.btn-brass:hover{background:var(--brass-l);}
+.btn-outline{background:transparent;border-color:currentColor;color:inherit;}
+.btn-outline:hover{background:rgba(255,255,255,.08);}
+.btn-ghost{background:transparent;color:inherit;padding:10px 16px;}
+.btn-block{width:100%;}
+.btn-sm{padding:9px 16px;font-size:13px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ============ NAV ============ */
+.nav{
+  position:sticky;top:0;z-index:200;background:var(--nav-bg);color:var(--nav-fg);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.nav-inner{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:24px;}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--nav-fg);}
+.logo-mark{width:30px;height:30px;flex:none;}
+.nav-links{display:flex;gap:4px;margin-left:12px;flex:1;flex-wrap:wrap;}
+.nav-links a{padding:9px 13px;border-radius:999px;font-size:14px;font-weight:600;color:rgba(243,236,217,.78);transition:background .15s,color .15s;}
+.nav-links a:hover{background:rgba(243,236,217,.1);color:var(--nav-fg);}
+.nav-links a.active{background:rgba(200,155,60,.22);color:var(--brass-l);}
+.nav-actions{display:flex;align-items:center;gap:10px;}
+.icon-btn{background:transparent;border:1px solid rgba(243,236,217,.25);color:var(--nav-fg);width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.icon-btn:hover{background:rgba(243,236,217,.12);}
+.nav-burger{display:none;background:none;border:none;color:var(--nav-fg);}
+.user-chip{display:flex;align-items:center;gap:8px;background:rgba(243,236,217,.1);border:1px solid rgba(243,236,217,.2);padding:5px 12px 5px 5px;border-radius:999px;font-size:13px;font-weight:600;color:var(--nav-fg);}
+.user-chip img{width:26px;height:26px;border-radius:50%;object-fit:cover;}
+@media (max-width:920px){
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:10px 24px 18px;border-bottom:1px solid rgba(255,255,255,.1);}
+  .nav-links.open{display:flex;}
+  .nav-burger{display:block;}
+}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;overflow:hidden;
+  background:radial-gradient(circle at 15% 20%, var(--ink-3), var(--ink) 55%, #081524 100%);
+  color:var(--parchment);padding:88px 0 64px;
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;}
+.hero .eyebrow{color:var(--brass-l);}
+.hero h1{font-size:clamp(34px,5.4vw,58px);font-weight:700;margin:14px 0 18px;letter-spacing:-.01em;}
+.hero h1 em{font-style:italic;color:var(--brass-l);}
+.hero p.lead{font-size:17px;color:rgba(243,236,217,.78);max-width:480px;margin-bottom:30px;}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+.hero-visual{position:relative;height:420px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);}
+.hero-visual img{width:100%;height:100%;object-fit:cover;}
+.hero-stamp{
+  position:absolute;bottom:18px;left:18px;background:rgba(11,32,54,.85);backdrop-filter:blur(6px);
+  border:1px dashed var(--brass-l);border-radius:12px;padding:14px 18px;font-family:var(--font-mono);
+  font-size:12px;color:var(--parchment);
+}
+.hero-stamp b{display:block;font-size:16px;color:var(--brass-l);font-family:var(--font-mono);}
+
+/* Search bar - boarding pass style */
+.search-card{
+  background:var(--card);color:var(--text-dark);border-radius:18px;padding:22px;box-shadow:var(--shadow);
+  margin-top:36px;position:relative;z-index:5;border:1px solid var(--border);
+}
+.search-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:14px;align-items:end;}
+.field label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-mute);display:block;margin-bottom:6px;}
+.field input, .field select{
+  width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--fg);
+  font-family:var(--font-body);font-size:14.5px;
+}
+.field input:focus,.field select:focus{border-color:var(--brass);}
+@media (max-width:860px){ .hero-grid{grid-template-columns:1fr;} .hero-visual{height:280px;} .search-grid{grid-template-columns:1fr 1fr;} }
+
+/* ============ SECTIONS ============ */
+.section{padding:64px 0;}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:30px;gap:20px;flex-wrap:wrap;}
+.section-head h2{font-size:clamp(26px,3.4vw,36px);}
+.section-alt{background:var(--bg-2);}
+
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;}
+
+/* Ticket / boarding-pass card - SIGNATURE ELEMENT */
+.tcard{
+  background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);
+  box-shadow:0 6px 18px -10px rgba(15,39,64,.25);transition:transform .18s ease, box-shadow .18s ease;position:relative;
+  display:flex;flex-direction:column;
+}
+.tcard:hover{transform:translateY(-5px);box-shadow:0 16px 30px -14px rgba(15,39,64,.4);}
+.tcard-img{position:relative;height:170px;overflow:hidden;}
+.tcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;}
+.tcard:hover .tcard-img img{transform:scale(1.06);}
+.tcard-code{
+  position:absolute;top:10px;left:10px;background:rgba(11,32,54,.82);color:var(--brass-l);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;padding:4px 9px;border-radius:6px;
+}
+.wish-btn{
+  position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(11,32,54,.55);
+  border:none;color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);
+}
+.wish-btn.active{background:var(--coral);}
+.tcard-body{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;gap:8px;}
+.tcard-body h4{font-size:17px;}
+.tcard-meta{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg-mute);}
+.tcard-perf{
+  border-top:1.5px dashed var(--border);margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;
+}
+.tcard-price{font-family:var(--font-mono);font-weight:700;font-size:15px;}
+.tcard-price small{font-weight:400;color:var(--fg-mute);font-size:11px;}
+.rating{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--brass);}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;}
+.tag{font-family:var(--font-mono);font-size:10.5px;background:var(--bg-2);border:1px solid var(--border);padding:3px 8px;border-radius:6px;color:var(--fg-mute);}
+
+/* Reviews */
+.review-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+.review-card .stars{color:var(--brass);margin-bottom:10px;}
+.review-who{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.review-who img{width:38px;height:38px;border-radius:50%;object-fit:cover;}
+
+/* Footer */
+.footer{background:var(--ink);color:rgba(243,236,217,.8);padding:56px 0 24px;margin-top:40px;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;margin-bottom:40px;}
+.footer h5{color:var(--parchment);font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;}
+.footer a{display:block;padding:5px 0;font-size:14px;color:rgba(243,236,217,.7);}
+.footer a:hover{color:var(--brass-l);}
+.footer-bottom{border-top:1px solid rgba(243,236,217,.12);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;}
+.social-row{display:flex;gap:10px;}
+.social-row a{width:34px;height:34px;border:1px solid rgba(243,236,217,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;}
+@media (max-width:760px){.footer-grid{grid-template-columns:1fr 1fr;}}
+
+/* Forms / auth */
+.auth-wrap{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:60px 20px;background:linear-gradient(180deg,var(--ink),#081524);}
+.auth-card{background:var(--card);color:var(--fg);width:100%;max-width:440px;border-radius:20px;padding:36px;box-shadow:var(--shadow);}
+.auth-card h2{margin-bottom:6px;}
+.auth-card .sub{color:var(--fg-mute);font-size:14px;margin-bottom:26px;}
+.form-row{margin-bottom:16px;}
+.form-row label{font-size:13px;font-weight:600;display:block;margin-bottom:6px;}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--fg);font-size:14.5px;font-family:inherit;
+}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--brass);}
+.form-check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--fg-mute);}
+.auth-alt{text-align:center;margin-top:20px;font-size:13.5px;color:var(--fg-mute);}
+.auth-alt a{color:var(--coral);font-weight:700;}
+.divider-text{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--fg-mute);font-size:12px;}
+.divider-text::before,.divider-text::after{content:"";flex:1;height:1px;background:var(--border);}
+
+/* Page header (interior pages) */
+.page-hero{background:var(--ink);color:var(--parchment);padding:46px 0;}
+.page-hero .crumbs{font-family:var(--font-mono);font-size:12px;color:var(--brass-l);margin-bottom:10px;letter-spacing:.05em;}
+.page-hero h1{font-size:clamp(28px,4vw,42px);}
+
+/* Filters sidebar layout */
+.layout-2col{display:grid;grid-template-columns:260px 1fr;gap:30px;align-items:start;}
+.filter-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:sticky;top:90px;}
+.filter-box h4{margin-bottom:14px;font-size:15px;}
+.filter-group{margin-bottom:18px;}
+.filter-group .flabel{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-mute);margin-bottom:8px;display:block;}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{padding:7px 13px;border-radius:999px;border:1.5px solid var(--border);font-size:12.5px;background:var(--bg);cursor:pointer;transition:.15s;}
+.chip.active{background:var(--ink);color:var(--parchment);border-color:var(--ink);}
+body.dark-mode .chip.active{background:var(--brass);color:var(--ink);border-color:var(--brass);}
+@media (max-width:860px){.layout-2col{grid-template-columns:1fr;} .filter-box{position:static;}}
+
+/* Detail pages */
+.gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;border-radius:16px;overflow:hidden;height:420px;}
+.gallery img{width:100%;height:100%;object-fit:cover;}
+.gallery > *:first-child{grid-row:1/3;}
+@media (max-width:760px){.gallery{grid-template-columns:1fr;grid-template-rows:auto;height:auto;} .gallery img{height:200px;}}
+.detail-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:32px;align-items:start;margin-top:30px;}
+@media (max-width:900px){.detail-grid{grid-template-columns:1fr;}}
+.sticky-box{position:sticky;top:90px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);}
+.facility-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.facility-list li{list-style:none;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--fg-mute);}
+.info-block{margin-bottom:26px;}
+.info-block h3{margin-bottom:10px;font-size:20px;}
+.info-block p{color:var(--fg-mute);line-height:1.7;}
+
+/* Room card */
+.room-card{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:var(--card);flex-wrap:wrap;}
+.room-card h5{margin-bottom:4px;}
+.room-card .rp{font-family:var(--font-mono);font-weight:700;}
+
+/* Steps */
+.steps-row{display:flex;align-items:center;gap:0;margin-bottom:34px;flex-wrap:wrap;}
+.step{display:flex;align-items:center;gap:10px;}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--bg-2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--fg-mute);}
+.step.done .step-num{background:var(--ok);border-color:var(--ok);color:#fff;}
+.step.now .step-num{background:var(--coral);border-color:var(--coral);color:#fff;}
+.step-label{font-size:13px;font-weight:700;color:var(--fg-mute);}
+.step.now .step-label,.step.done .step-label{color:var(--fg);}
+.step-line{width:44px;height:2px;background:var(--border);margin:0 10px;}
+
+/* Dashboard */
+.dash-layout{display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:start;}
+.dash-side{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:sticky;top:90px;}
+.dash-side a{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;font-size:14px;font-weight:600;color:var(--fg-mute);margin-bottom:2px;}
+.dash-side a:hover{background:var(--bg-2);}
+.dash-side a.active{background:var(--ink);color:var(--parchment);}
+body.dark-mode .dash-side a.active{background:var(--brass);color:var(--ink);}
+@media (max-width:860px){.dash-layout{grid-template-columns:1fr;} .dash-side{position:static;display:flex;overflow-x:auto;gap:4px;}}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:30px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.stat-card .num{font-family:var(--font-mono);font-size:26px;font-weight:700;}
+.stat-card .lbl{font-size:12.5px;color:var(--fg-mute);}
+
+/* Booking list row */
+.book-row{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:var(--card);flex-wrap:wrap;}
+.book-row img{width:70px;height:70px;border-radius:10px;object-fit:cover;}
+.book-row .binfo{display:flex;gap:14px;align-items:center;flex:1;min-width:220px;}
+.status-pill{font-family:var(--font-mono);font-size:11px;padding:5px 11px;border-radius:999px;font-weight:700;}
+.status-upcoming{background:rgba(60,133,88,.15);color:var(--ok);}
+.status-past{background:rgba(75,93,107,.15);color:var(--fg-mute);}
+.status-cancelled{background:rgba(228,87,46,.15);color:var(--coral);}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px;color:var(--fg-mute);}
+.empty-state .ic{font-size:38px;margin-bottom:12px;opacity:.6;}
+.empty-state h3{color:var(--fg);margin-bottom:8px;}
+
+/* Success page */
+.success-wrap{max-width:520px;margin:60px auto;text-align:center;}
+.success-icon{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;}
+.ticket{
+  background:var(--card);border-radius:18px;border:1.5px dashed var(--brass);padding:26px;margin-top:26px;text-align:left;position:relative;
+}
+.ticket-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:14px;}
+.ticket-row:last-child{border-bottom:none;}
+.ticket-row b{font-family:var(--font-mono);}
+.qr{width:120px;height:120px;background:repeating-conic-gradient(var(--ink) 0% 25%, transparent 0% 50%) 50%/16px 16px;border-radius:8px;margin:16px auto;}
+
+/* Blog */
+.blog-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s;}
+.blog-card:hover{transform:translateY(-4px);}
+.blog-card img{height:180px;object-fit:cover;}
+.blog-card .bc-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.blog-cat{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;color:var(--coral);font-weight:700;}
+
+/* AI planner */
+.planner-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;max-width:640px;}
+.result-day{border-left:3px solid var(--brass);padding-left:16px;margin-bottom:20px;}
+.result-day h4{margin-bottom:8px;}
+.result-item{display:flex;gap:10px;margin-bottom:8px;font-size:14px;color:var(--fg-mute);}
+
+/* Admin */
+.admin-layout{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:calc(100vh - 64px);}
+.admin-side{background:var(--ink);color:var(--parchment);padding:22px 14px;}
+.admin-side a{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;font-size:14px;font-weight:600;color:rgba(243,236,217,.7);margin-bottom:2px;}
+.admin-side a.active,.admin-side a:hover{background:rgba(243,236,217,.1);color:#fff;}
+.admin-main{padding:30px;background:var(--bg);}
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{text-align:left;padding:13px 16px;background:var(--bg-2);font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-mute);}
+td{padding:13px 16px;border-top:1px solid var(--border);}
+.mini-btn{border:1px solid var(--border);background:transparent;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;color:var(--fg);}
+.mini-btn.danger{color:var(--coral);border-color:rgba(228,87,46,.4);}
+@media (max-width:860px){.admin-layout{grid-template-columns:1fr;} .admin-side{display:flex;overflow-x:auto;gap:6px;}}
+
+/* Chat */
+.chat-wrap{display:grid;grid-template-columns:280px 1fr;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;height:560px;background:var(--card);}
+.chat-list{border-right:1px solid var(--border);overflow-y:auto;}
+.chat-item{display:flex;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;}
+.chat-item.active{background:var(--bg-2);}
+.chat-item img{width:40px;height:40px;border-radius:50%;object-fit:cover;}
+.chat-main{display:flex;flex-direction:column;}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--border);font-weight:700;display:flex;align-items:center;gap:10px;}
+.chat-body{flex:1;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+.bubble{max-width:70%;padding:10px 14px;border-radius:14px;font-size:14px;}
+.bubble.them{background:var(--bg-2);align-self:flex-start;border-bottom-left-radius:4px;}
+.bubble.me{background:var(--coral);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--border);}
+.chat-input input{flex:1;padding:11px 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--bg);color:var(--fg);}
+@media (max-width:760px){.chat-wrap{grid-template-columns:1fr;height:auto;} .chat-list{display:none;}}
+
+/* Toast */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--parchment);
+  padding:13px 22px;border-radius:999px;font-size:14px;font-weight:600;z-index:999;box-shadow:var(--shadow);transition:transform .3s ease;
+  display:flex;align-items:center;gap:8px;border:1px solid rgba(200,155,60,.4);}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* Loading */
+.loader-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 20px;gap:16px;color:var(--fg-mute);}
+.compass{width:46px;height:46px;border:3px solid var(--border);border-top-color:var(--coral);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.fade-in{animation:fadeIn .4s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* 404 */
+.notfound{text-align:center;padding:100px 20px;}
+.notfound .code{font-family:var(--font-mono);font-size:100px;color:var(--brass);font-weight:700;line-height:1;}
+
+.small-note{font-size:12.5px;color:var(--fg-mute);margin-top:8px;}
+hr.dash{border:none;border-top:1.5px dashed var(--border);margin:20px 0;}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   DATA LAYER
+========================================================= */
+const IMG = {
+  hero: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=1200&auto=format&fit=crop",
+  bali: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=800&auto=format&fit=crop",
+  paris: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800&auto=format&fit=crop",
+  santorini: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?q=80&w=800&auto=format&fit=crop",
+  kyoto: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop",
+  cappadocia: "https://yuz.uz/imageproxy/980x/https://yuz.uz/file/news/8e35ef10fed64b9870a4afe6c9facd35.jpg",
+  dubai: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=800&auto=format&fit=crop",
+  samarkand: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1lSg2MAE462s_SYIWyKKqbkCE9wUXSD5TRWFVqgcfPwL1yt0pP9PF8nU&s=10",
+  hotel1: "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format&fit=crop",
+  hotel2: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=800&auto=format&fit=crop",
+  hotel3: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?q=80&w=800&auto=format&fit=crop",
+  hotel4: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=800&auto=format&fit=crop",
+  hotel5: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?q=80&w=800&auto=format&fit=crop",
+  hotel6: "https://images.unsplash.com/photo-1591088398332-8a7791972843?q=80&w=800&auto=format&fit=crop",
+  blog1: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=800&auto=format&fit=crop",
+  blog2: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=800&auto=format&fit=crop",
+  blog3: "https://images.unsplash.com/photo-1533105079780-92b9be482077?q=80&w=800&auto=format&fit=crop",
+  avatar1: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?q=80&w=200&auto=format&fit=crop",
+  avatar2: "https://images.unsplash.com/photo-1502685104226-ee32379fefbe?q=80&w=200&auto=format&fit=crop",
+  avatar3: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=200&auto=format&fit=crop",
+  gal1: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?q=80&w=800&auto=format&fit=crop",
+  gal2: "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800&auto=format&fit=crop",
+  gal3: "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?q=80&w=800&auto=format&fit=crop",
+  gal4: "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?q=80&w=800&auto=format&fit=crop",
+  map: "https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop"
+};
+
+const DESTINATIONS = [
+  {id:"d1", code:"DPS", name:"Bali", country:"Indonesia", img:IMG.bali, desc:"Vulkan tepaliklari, sholi teraslar va sokin qumli plyajlar uyg'unlashgan orol jannati.", weather:"29°C, quyoshli", attractions:["Ubud o'rmoni","Tanah Lot ibodatxonasi","Kuta plyaji"]},
+  {id:"d2", code:"CDG", name:"Parij", country:"Fransiya", img:IMG.paris, desc:"San'at, gastronomiya va romantika shahri — Eyfel minorasidan Luvrgacha.", weather:"18°C, bulutli", attractions:["Eyfel minorasi","Luvr muzeyi","Sena bo'yi"]},
+  {id:"d3", code:"JTR", name:"Santorini", country:"Gretsiya", img:IMG.santorini, desc:"Oq devorli uylar, ko'k gumbazlar va Egey dengizining ajoyib manzarasi.", weather:"25°C, ochiq", attractions:["Oia qishlog'i","Fira shahri","Vulqon oroli"]},
+  {id:"d4", code:"KIX", name:"Kioto", country:"Yaponiya", img:IMG.kyoto, desc:"Qadimiy ibodatxonalar, bambuk o'rmonlari va an'anaviy yapon madaniyati.", weather:"21°C, yengil shabada", attractions:["Fushimi Inari","Arashiyama o'rmoni","Kinkaku-ji"]},
+  {id:"d5", code:"ASR", name:"Kappadokiya", country:"Turkiya", img:IMG.cappadocia, desc:"Tosh ustunlar ustida uchuvchi issiq havo sharlari bilan mashhur fantastik landshaft.", weather:"16°C, tiniq", attractions:["Issiq havo shari sayohati","Goreme milliy bog'i","Yer osti shaharchasi"]},
+  {id:"d6", code:"DXB", name:"Dubay", country:"BAA", img:IMG.dubai, desc:"Zamonaviy osmono'par binolar, cho'l safarlari va hashamatli xarid markazlari.", weather:"34°C, issiq", attractions:["Burj Khalifa","Palm Jumeirah","Dubay Mall"]},
+  {id:"d7", code:"SKD", name:"Samarqand", country:"O'zbekiston", img:IMG.samarkand, desc:"Buyuk Ipak yo'lining marvaridi — ko'k gumbazlar va tarixiy me'morchilik.", weather:"27°C, quyoshli", attractions:["Registon maydoni","Gur-Amir maqbarasi","Shohi-Zinda"]},
+];
+
+const HOTELS = [
+  {id:"h1", code:"HTL-201", name:"Ubud Riverside Villas", city:"Bali, Indonesia", img:IMG.hotel1, price:145, rating:4.8, desc:"Tropik daryo bo'yida joylashgan xususiy hovuzli villalar majmuasi.", facilities:["Bepul WiFi","Xususiy hovuz","Nonushta","Spa markazi","Bepul avtoturargoh","24/7 qabul"],
+    rooms:[{name:"Deluxe xona",price:145,cap:"2 mehmon"},{name:"Suite villa",price:230,cap:"3 mehmon"},{name:"Oilaviy villa",price:310,cap:"5 mehmon"}]},
+  {id:"h2", code:"HTL-118", name:"Le Marais Boutique Hotel", city:"Parij, Fransiya", img:IMG.hotel2, price:210, rating:4.6, desc:"Tarixiy Marais mahallasida joylashgan hashamatli butik mehmonxona.", facilities:["Bepul WiFi","Fitnes zali","Bar","Konsyerj xizmati","Nonushta","Lift"],
+    rooms:[{name:"Klassik xona",price:210,cap:"2 mehmon"},{name:"Panorama suite",price:340,cap:"2 mehmon"},{name:"Pentxaus",price:520,cap:"4 mehmon"}]},
+  {id:"h3", code:"HTL-330", name:"Caldera View Resort", city:"Santorini, Gretsiya", img:IMG.hotel3, price:280, rating:4.9, desc:"Vulqon ko'rfazining afsonaviy manzarasiga ega infinity hovuzli kurort.", facilities:["Infinity hovuz","Bepul WiFi","Spa markazi","Restoran","Transfer xizmati","Bar"],
+    rooms:[{name:"Cave suite",price:280,cap:"2 mehmon"},{name:"Caldera villa",price:410,cap:"3 mehmon"}]},
+  {id:"h4", code:"HTL-405", name:"Gion Traditional Ryokan", city:"Kioto, Yaponiya", img:IMG.hotel4, price:190, rating:4.7, desc:"An'anaviy yapon ryokani — tatami xonalar va onsen hammomlari bilan.", facilities:["Onsen hammom","Kimono ijara","Yapon nonushtasi","Bog'","Bepul WiFi"],
+    rooms:[{name:"Tatami xona",price:190,cap:"2 mehmon"},{name:"Onsen suite",price:260,cap:"2 mehmon"}]},
+  {id:"h5", code:"HTL-512", name:"Cave Hotel Goreme", city:"Kappadokiya, Turkiya", img:IMG.hotel5, price:120, rating:4.5, desc:"Tosh g'orlarga o'yib ishlangan noyob mehmonxona, tomdan shar manzarasi.", facilities:["Tom terrasa","Bepul WiFi","Nonushta","Avtoturargoh"],
+    rooms:[{name:"G'or xonasi",price:120,cap:"2 mehmon"},{name:"Deluxe g'or suite",price:175,cap:"3 mehmon"}]},
+  {id:"h6", code:"HTL-777", name:"Palm Towers Dubai", city:"Dubay, BAA", img:IMG.hotel6, price:260, rating:4.7, desc:"Palm Jumeiraldagi zamonaviy minora — dengiz manzarali xonalar.", facilities:["Xususiy plyaj","Hovuz","Fitnes zali","Spa","Bir nechta restoran","Valet parking"],
+    rooms:[{name:"Sea view xona",price:260,cap:"2 mehmon"},{name:"Palm suite",price:400,cap:"4 mehmon"}]},
+];
+
+const BLOGS = [
+  {id:"b1", cat:"Yo'l qo'llanma", title:"Bali orolida 7 kunlik sayohat marshruti", img:IMG.blog1, excerpt:"Ubuddan Uluvatugacha — Balining eng go'zal joylarini qamrab oluvchi haftalik reja.", content:"Bali — tropik jannat bo'lib, har bir sayohatchi uchun nimadir taklif etadi. Ushbu maqolada biz Ubudning sholi teraslaridan boshlab, Uluvatu qoyalarigacha bo'lgan 7 kunlik marshrutni ko'rib chiqamiz. Har kuni yangi tajriba, mahalliy taomlar va unutilmas manzaralar kutmoqda."},
+  {id:"b2", cat:"Byudjet sayohat", title:"Yevropani arzon narxda kezish sirlari", img:IMG.blog2, excerpt:"Poyezd chiptalari, xostellar va mahalliy bozorlar orqali tejamkor sayohat qilish usullari.", content:"Yevropa bo'ylab sayohat qilish katta byudjet talab qilmaydi. To'g'ri rejalashtirish, erta bron qilish va mahalliy transportdan foydalanish orqali xarajatlarni sezilarli darajada kamaytirish mumkin."},
+  {id:"b3", cat:"Madaniyat", title:"Yaponiyada odob-axloq qoidalari", img:IMG.blog3, excerpt:"Ibodatxonalarga tashrif, ovqatlanish odob-axloqi va kundalik muloqot bo'yicha maslahatlar.", content:"Yaponiya madaniyati o'ziga xos odob-axloq qoidalariga boy. Ibodatxonaga kirishdan oldin egilib salomlashish, ovqatlanishda 'itadakimasu' deyish kabi kichik detallar mahalliy aholi hurmatini qozonishga yordam beradi."},
+];
+
+const TESTIMONIALS = [
+  {name:"Dilnoza A.", avatar:IMG.avatar1, text:"TripNest orqali Santorinidagi mehmonxonani bron qildim — hammasi juda oson va tez bo'ldi!"},
+  {name:"Javlon R.", avatar:IMG.avatar2, text:"AI Travel Planner haqiqatan ham foydali, butun marshrutimni bir necha soniyada tuzib berdi."},
+  {name:"Malika S.", avatar:IMG.avatar3, text:"Mijozlarga xizmat ko'rsatish a'lo darajada, savollarimga darhol javob olishdim."},
+];
+
+const ICONS = {
+  search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  heart:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.8-10-9.3C.3 8 2 4 6 4c2.2 0 3.7 1.2 6 3.6C14.3 5.2 15.8 4 18 4c4 0 5.7 4 4 7.7-2.5 4.5-10 9.3-10 9.3z"/></svg>',
+  heartOutline:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.8-10-9.3C.3 8 2 4 6 4c2.2 0 3.7 1.2 6 3.6C14.3 5.2 15.8 4 18 4c4 0 5.7 4 4 7.7-2.5 4.5-10 9.3-10 9.3z"/></svg>',
+  star:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.6 4.3L18 21l-6-4.3L6 21l1.6-7.7L2 9h7z"/></svg>',
+  menu:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+  moon:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>',
+  sun:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.4 7-11a7 7 0 10-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>',
+  arrow:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>',
+  msg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  bell:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>',
+  calendar:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  users:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>',
+  plane:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2.5 2v1.5l4-1 4 1V21l-2.5-2v-5.5z"/></svg>',
+  trash:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6"/></svg>',
+  logo:'<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" fill="#C89B3C"/><path d="M16 5c-4 4-6 8-6 11a6 6 0 0012 0c0-3-2-7-6-11z" fill="#0F2740"/><circle cx="16" cy="17" r="2.6" fill="#F3ECD9"/></svg>',
+};
+
+/* =========================================================
+   STATE (in-memory only — resets on reload)
+========================================================= */
+const state = {
+  user: null,
+  users: [{name:"Demo Foydalanuvchi", email:"demo@tripnest.uz", password:"demo123", avatar:IMG.avatar1}],
+  wishlist: [],
+  bookings: [],
+  darkMode: false,
+  navOpen: false,
+  bookingDraft: null,
+  chatActive: "c1",
+  searchQuery: "",
+  hotelFilters: { price:2000, rating:0, city:"" },
+  exploreFilters: { category:"all", query:"" },
+  chats: {
+    c1: {name:"TripNest yordam", avatar:IMG.avatar2, msgs:[
+      {from:"them", text:"Salom! TripNest yordam xizmatiga xush kelibsiz. Sizga qanday yordam bera olamiz?"},
+    ]},
+    c2: {name:"Le Marais Boutique Hotel", avatar:IMG.hotel2, msgs:[
+      {from:"them", text:"Xush kelibsiz! Xonangiz check-in vaqti 14:00 dan boshlanadi."},
+    ]},
+  }
+};
+
+/* =========================================================
+   HELPERS
+========================================================= */
+function nav(path){ location.hash = path; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function money(n){ return "$"+n.toLocaleString('en-US'); }
+function genBookingId(){ return "TN-"+Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000); }
+function findHotel(id){ return HOTELS.find(h=>h.id===id); }
+function findDest(id){ return DESTINATIONS.find(d=>d.id===id); }
+function findBlog(id){ return BLOGS.find(b=>b.id===id); }
+function isWished(id){ return state.wishlist.includes(id); }
+function toggleWish(id){
+  if(isWished(id)){ state.wishlist = state.wishlist.filter(w=>w!==id); toast("Sevimlilardan olib tashlandi"); }
+  else { state.wishlist.push(id); toast("Sevimlilarga qo'shildi"); }
+  render();
+}
+function requireAuth(next){
+  if(!state.user){ toast("Iltimos, avval tizimga kiring"); nav('/login'); return false; }
+  return true;
+}
+function starsHtml(n){
+  let s='';
+  for(let i=0;i<5;i++){ s += `<span style="opacity:${i<Math.round(n)?1:.25}">${ICONS.star}</span>`; }
+  return s;
+}
+
+/* =========================================================
+   NAV BAR
+========================================================= */
+function renderNav(){
+  const route = currentRoute();
+  const links = [
+    ["/", "Bosh sahifa"], ["/explore","Kashf etish"], ["/hotels","Mehmonxonalar"],
+    ["/bookings","Sayohatlarim"], ["/blog","Blog"], ["/ai-planner","AI Reja"], ["/about","Biz haqimizda"], ["/contact","Aloqa"]
+  ];
+  const linksHtml = links.map(([href,label])=>{
+    const active = (route===href) || (href!=="/" && route.startsWith(href));
+    return `<a href="#${href}" class="${active?'active':''}">${label}</a>`;
+  }).join('');
+
+  const userHtml = state.user
+    ? `<a href="#/dashboard" class="user-chip"><img src="${state.user.avatar}" alt=""> ${state.user.name.split(' ')[0]}</a>`
+    : `<a href="#/login" class="btn btn-ghost" style="color:var(--nav-fg)">Kirish</a><a href="#/register" class="btn btn-brass btn-sm">Ro'yxatdan o'tish</a>`;
+
+  document.getElementById('nav-root').innerHTML = `
+  <div class="nav">
+    <div class="nav-inner">
+      <button class="nav-burger" onclick="app.toggleBurger()">${ICONS.menu}</button>
+      <a href="#/" class="logo"><span class="logo-mark">${ICONS.logo}</span>TripNest</a>
+      <div class="nav-links ${state.navOpen?'open':''}" id="navLinks">${linksHtml}</div>
+      <div class="nav-actions">
+        <button class="icon-btn" title="Qorong'i rejim" onclick="app.toggleDark()">${state.darkMode?ICONS.sun:ICONS.moon}</button>
+        <a href="#/wishlist" class="icon-btn" title="Sevimlilar" style="position:relative;">${ICONS.heartOutline}${state.wishlist.length?`<span style="position:absolute;top:-4px;right:-4px;background:var(--coral);color:#fff;font-size:10px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;">${state.wishlist.length}</span>`:''}</a>
+        <a href="#/messages" class="icon-btn" title="Xabarlar">${ICONS.msg}</a>
+        ${userHtml}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   ROUTER
+========================================================= */
+function currentRoute(){
+  let h = location.hash.replace(/^#/,'');
+  if(!h) h='/';
+  return h.split('?')[0];
+}
+function routeParams(){
+  const q = location.hash.split('?')[1];
+  const p = {};
+  if(q) q.split('&').forEach(kv=>{ const [k,v]=kv.split('='); p[k]=decodeURIComponent(v||''); });
+  return p;
+}
+
+function render(){
+  renderNav();
+  const route = currentRoute();
+  const parts = route.split('/').filter(Boolean);
+  const app = document.getElementById('app');
+  window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
+  let html = '';
+
+  if(route==='/') html = pageHome();
+  else if(route==='/explore') html = pageExplore();
+  else if(parts[0]==='destination' && parts[1]) html = pageDestinationDetail(parts[1]);
+  else if(route==='/hotels') html = pageHotels();
+  else if(parts[0]==='hotel' && parts[1]) html = pageHotelDetail(parts[1]);
+  else if(parts[0]==='booking') html = pageBooking(parts[1]);
+  else if(route==='/payment') html = pagePayment();
+  else if(route==='/success') html = pageSuccess();
+  else if(route==='/login') html = pageLogin();
+  else if(route==='/register') html = pageRegister();
+  else if(route==='/dashboard') html = requireAuth() ? pageDashboard() : '';
+  else if(route==='/bookings') html = requireAuth() ? pageBookings() : '';
+  else if(route==='/wishlist') html = pageWishlist();
+  else if(route==='/profile') html = requireAuth() ? pageProfile() : '';
+  else if(route==='/messages') html = requireAuth() ? pageMessages() : '';
+  else if(route==='/blog') html = pageBlog();
+  else if(parts[0]==='blog' && parts[1]) html = pageBlogDetail(parts[1]);
+  else if(route==='/ai-planner') html = pageAIPlanner();
+  else if(route==='/admin') html = pageAdmin();
+  else if(route==='/about') html = pageAbout();
+  else if(route==='/contact') html = pageContact();
+  else html = page404();
+
+  if(html!=='') { app.innerHTML = `<div class="fade-in">${html}</div>`; }
+  afterRender(route);
+}
+window.addEventListener('hashchange', render);
+
+function afterRender(route){
+  // attach dynamic listeners that need JS refs (search inputs, etc.)
+  if(route==='/hotels'){
+    const priceEl = document.getElementById('priceRange');
+    if(priceEl) priceEl.addEventListener('input', e=>{ document.getElementById('priceVal').textContent = money(+e.target.value); });
+  }
+  const chatBody = document.getElementById('chatBody');
+  if(chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+/* =========================================================
+   PAGE: HOME
+========================================================= */
+function pageHome(){
+  return `
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">✦ Dunyo bo'ylab 40,000+ yo'nalish</span>
+        <h1>Dunyoni kashf eting. <em>Mukammal safaringizni</em> rejalashtiring.</h1>
+        <p class="lead">TripNest bilan mehmonxona bron qiling, yangi yo'nalishlarni kashf eting va sun'iy intellekt yordamida shaxsiy sayohat marshrutingizni yarating.</p>
+        <div class="hero-actions">
+          <a href="#/explore" class="btn btn-primary">Hoziroq kashf eting ${ICONS.arrow}</a>
+          <a href="#/hotels" class="btn btn-outline" style="color:var(--parchment)">Mehmonxonalarni ko'rish</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="${IMG.hero}" alt="Sayohat manzarasi">
+        <div class="hero-stamp">REYS<b>TN — 2026</b>Har qanday yo'nalishga</div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="search-card">
+        <div class="search-grid">
+          <div class="field">
+            <label>Qayerga</label>
+            <input id="homeSearch" type="text" placeholder="Manzil, shahar yoki mamlakat qidiring">
+          </div>
+          <div class="field">
+            <label>${ICONS.calendar} Sana</label>
+            <input type="date">
+          </div>
+          <div class="field">
+            <label>${ICONS.users} Mehmonlar</label>
+            <select><option>1 mehmon</option><option selected>2 mehmon</option><option>3 mehmon</option><option>4+ mehmon</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="app.homeSearch()">${ICONS.search} Qidirish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Ommabop yo'nalishlar</span><h2>Qayerga borishni tanlang</h2></div>
+        <a href="#/explore" class="btn btn-ghost">Barchasini ko'rish ${ICONS.arrow}</a>
+      </div>
+      <div class="grid-cards">
+        ${DESTINATIONS.slice(0,6).map(destCard).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Tavsiya etilgan</span><h2>Ajoyib mehmonxonalar</h2></div>
+        <a href="#/hotels" class="btn btn-ghost">Barchasini ko'rish ${ICONS.arrow}</a>
+      </div>
+      <div class="grid-cards">
+        ${HOTELS.slice(0,3).map(hotelCard).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">AI yordamchi</span><h2>Sun'iy intellekt bilan safar rejalashtiring</h2></div>
+      </div>
+      <div style="background:var(--ink);color:var(--parchment);border-radius:20px;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;">
+        <div style="max-width:520px;">
+          <h3 style="font-size:24px;margin-bottom:10px;">Byudjetingiz va qiziqishlaringizga mos marshrut oling</h3>
+          <p style="color:rgba(243,236,217,.75);">Mamlakat, byudjet va kunlar sonini kiriting — AI Travel Planner siz uchun to'liq marshrut, mehmonxona va faoliyatlar ro'yxatini tuzadi.</p>
+        </div>
+        <a href="#/ai-planner" class="btn btn-brass">AI Rejalashtiruvchini sinab ko'rish ${ICONS.arrow}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Fikrlar</span><h2>Mehmonlarimiz nima deydi</h2></div></div>
+      <div class="grid-cards">
+        ${TESTIMONIALS.map(t=>`
+          <div class="review-card">
+            <div class="stars">${starsHtml(5)}</div>
+            <p style="color:var(--fg-mute);line-height:1.6;">"${t.text}"</p>
+            <div class="review-who"><img src="${t.avatar}" alt=""><b>${t.name}</b></div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Sayohat jurnali</span><h2>So'nggi maqolalar</h2></div>
+        <a href="#/blog" class="btn btn-ghost">Blogga o'tish ${ICONS.arrow}</a>
+      </div>
+      <div class="grid-cards">
+        ${BLOGS.map(blogCard).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container" style="max-width:640px;text-align:center;">
+      <span class="eyebrow">Yangiliklar</span>
+      <h2 style="margin:12px 0 10px;">Eng yaxshi takliflardan xabardor bo'ling</h2>
+      <p style="color:var(--fg-mute);margin-bottom:22px;">Chegirmalar va yangi yo'nalishlar haqida birinchilardan bo'lib biling.</p>
+      <div style="display:flex;gap:10px;max-width:420px;margin:0 auto;">
+        <input type="email" placeholder="Email manzilingiz" style="flex:1;padding:13px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--card);color:var(--fg);">
+        <button class="btn btn-primary" onclick="toast('Obuna muvaffaqiyatli amalga oshirildi!')">Obuna</button>
+      </div>
+    </div>
+  </section>
+
+  ${footerHtml()}
+  `;
+}
+
+function destCard(d){
+  return `
+  <div class="tcard">
+    <div class="tcard-img">
+      <img src="${d.img}" alt="${d.name}">
+      <span class="tcard-code">${d.code}</span>
+      <button class="wish-btn ${isWished(d.id)?'active':''}" onclick="app.wish('${d.id}')">${isWished(d.id)?ICONS.heart:ICONS.heartOutline}</button>
+    </div>
+    <div class="tcard-body">
+      <h4>${d.name}</h4>
+      <div class="tcard-meta">${ICONS.pin} ${d.country}</div>
+      <div class="tcard-perf">
+        <span class="small-note" style="margin:0;">${d.weather}</span>
+        <button class="btn btn-sm btn-outline" onclick="nav('/destination/${d.id}')">Batafsil</button>
+      </div>
+    </div>
+  </div>`;
+}
+function hotelCard(h){
+  return `
+  <div class="tcard">
+    <div class="tcard-img">
+      <img src="${h.img}" alt="${h.name}">
+      <span class="tcard-code">${h.code}</span>
+      <button class="wish-btn ${isWished(h.id)?'active':''}" onclick="app.wish('${h.id}')">${isWished(h.id)?ICONS.heart:ICONS.heartOutline}</button>
+    </div>
+    <div class="tcard-body">
+      <h4>${h.name}</h4>
+      <div class="tcard-meta">${ICONS.pin} ${h.city}</div>
+      <div class="rating">${ICONS.star} ${h.rating} <span style="color:var(--fg-mute);font-weight:400;">(${Math.floor(h.rating*67)} sharh)</span></div>
+      <div class="tcard-perf">
+        <div class="tcard-price">${money(h.price)}<small> / kecha</small></div>
+        <button class="btn btn-sm btn-primary" onclick="nav('/hotel/${h.id}')">Ko'rish</button>
+      </div>
+    </div>
+  </div>`;
+}
+function blogCard(b){
+  return `
+  <a href="#/blog/${b.id}" class="blog-card">
+    <img src="${b.img}" alt="${b.title}">
+    <div class="bc-body">
+      <span class="blog-cat">${b.cat}</span>
+      <h4 style="font-size:17px;">${b.title}</h4>
+      <p style="color:var(--fg-mute);font-size:13.5px;line-height:1.5;">${b.excerpt}</p>
+    </div>
+  </a>`;
+}
+
+/* =========================================================
+   PAGE: EXPLORE
+========================================================= */
+function pageExplore(){
+  const cats = ["all","Orollar","Shaharlar","Tarixiy","Cho'l"];
+  const catLabel = {all:"Barchasi","Orollar":"Orollar","Shaharlar":"Shaharlar","Tarixiy":"Tarixiy","Cho'l":"Cho'l"};
+  let list = DESTINATIONS.filter(d => (d.name+d.country).toLowerCase().includes(state.exploreFilters.query.toLowerCase()));
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BOSH SAHIFA / KASHF ETISH</div><h1>Yo'nalishlarni kashf eting</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="layout-2col">
+      <aside class="filter-box">
+        <h4>Filtrlar</h4>
+        <div class="filter-group">
+          <span class="flabel">Qidiruv</span>
+          <input type="text" placeholder="Manzil qidirish..." value="${state.exploreFilters.query}" oninput="app.setExploreQuery(this.value)" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);color:var(--fg);">
+        </div>
+        <div class="filter-group">
+          <span class="flabel">Kategoriya</span>
+          <div class="chip-row">
+            ${cats.map(c=>`<span class="chip ${state.exploreFilters.category===c?'active':''}" onclick="app.setExploreCat('${c}')">${catLabel[c]}</span>`).join('')}
+          </div>
+        </div>
+        <hr class="dash">
+        <p class="small-note">Topildi: ${list.length} ta yo'nalish</p>
+      </aside>
+      <div>
+        <div class="grid-cards">
+          ${list.length ? list.map(destCard).join('') : `<div class="empty-state" style="grid-column:1/-1;"><div class="ic">🧭</div><h3>Hech narsa topilmadi</h3><p>Qidiruv shartlarini o'zgartirib ko'ring.</p></div>`}
+        </div>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: DESTINATION DETAIL
+========================================================= */
+function pageDestinationDetail(id){
+  const d = findDest(id);
+  if(!d) return page404();
+  const relatedHotels = HOTELS.slice(0,3);
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BOSH SAHIFA / KASHF ETISH / ${d.name.toUpperCase()}</div><h1>${d.name}, ${d.country}</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="gallery">
+      <img src="${d.img}" alt=""><img src="${IMG.gal1}" alt=""><img src="${IMG.gal2}" alt=""><img src="${IMG.gal3}" alt=""><img src="${IMG.gal4}" alt="">
+    </div>
+    <div class="detail-grid">
+      <div>
+        <div class="info-block">
+          <h3>Tavsif</h3>
+          <p>${d.desc}</p>
+        </div>
+        <div class="info-block">
+          <h3>Diqqatga sazovor joylar</h3>
+          <ul class="facility-list">
+            ${d.attractions.map(a=>`<li>${ICONS.check} ${a}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="info-block">
+          <h3>Xarita</h3>
+          <img src="${IMG.map}" alt="Xarita" style="border-radius:14px;height:220px;object-fit:cover;">
+        </div>
+        <div class="info-block">
+          <h3>Yaqin atrofdagi mehmonxonalar</h3>
+          <div class="grid-cards">${relatedHotels.map(hotelCard).join('')}</div>
+        </div>
+      </div>
+      <div class="sticky-box">
+        <p class="eyebrow" style="margin-bottom:6px;">Ob-havo</p>
+        <h3 style="margin-bottom:16px;">${d.weather}</h3>
+        <hr class="dash">
+        <p class="eyebrow" style="margin-bottom:10px;">Kod</p>
+        <p style="font-family:var(--font-mono);font-size:22px;margin-bottom:20px;">${d.code}</p>
+        <button class="btn btn-primary btn-block" onclick="nav('/hotels')">Mehmonxona bron qilish</button>
+        <button class="btn btn-outline btn-block" style="margin-top:10px;" onclick="app.wish('${d.id}')">${isWished(d.id)?'Sevimlilardan olib tashlash':'Sevimlilarga saqlash'}</button>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: HOTELS LIST
+========================================================= */
+function pageHotels(){
+  const f = state.hotelFilters;
+  let list = HOTELS.filter(h => h.price <= f.price && h.rating >= f.rating && (f.city==='' || h.city===f.city));
+  const cities = [...new Set(HOTELS.map(h=>h.city))];
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BOSH SAHIFA / MEHMONXONALAR</div><h1>Mehmonxonalarni qidirish</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="layout-2col">
+      <aside class="filter-box">
+        <h4>Filtrlar</h4>
+        <div class="filter-group">
+          <span class="flabel">Narx (kechasiga) — <span id="priceVal">${money(f.price)}</span></span>
+          <input id="priceRange" type="range" min="80" max="600" step="10" value="${f.price}" style="width:100%;" oninput="app.setPrice(this.value)">
+        </div>
+        <div class="filter-group">
+          <span class="flabel">Minimal reyting</span>
+          <div class="chip-row">
+            ${[0,3,4,4.5].map(r=>`<span class="chip ${f.rating===r?'active':''}" onclick="app.setRating(${r})">${r===0?'Barchasi':r+'★+'}</span>`).join('')}
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="flabel">Shahar</span>
+          <select onchange="app.setCity(this.value)" style="width:100%;padding:10px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);color:var(--fg);">
+            <option value="">Barcha shaharlar</option>
+            ${cities.map(c=>`<option value="${c}" ${f.city===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <hr class="dash">
+        <p class="small-note">Topildi: ${list.length} ta mehmonxona</p>
+        <button class="btn btn-outline btn-block btn-sm" style="margin-top:10px;" onclick="app.resetHotelFilters()">Filtrlarni tozalash</button>
+      </aside>
+      <div>
+        <div class="grid-cards">
+          ${list.length ? list.map(hotelCard).join('') : `<div class="empty-state" style="grid-column:1/-1;"><div class="ic">🏨</div><h3>Mehmonxona topilmadi</h3><p>Filtrlarni o'zgartirib ko'ring.</p></div>`}
+        </div>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: HOTEL DETAIL
+========================================================= */
+function pageHotelDetail(id){
+  const h = findHotel(id);
+  if(!h) return page404();
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BOSH SAHIFA / MEHMONXONALAR / ${h.name.toUpperCase()}</div><h1>${h.name}</h1><div style="margin-top:8px;">${ICONS.pin} ${h.city}</div></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="gallery">
+      <img src="${h.img}" alt=""><img src="${IMG.gal1}" alt=""><img src="${IMG.gal2}" alt=""><img src="${IMG.gal3}" alt=""><img src="${IMG.gal4}" alt="">
+    </div>
+    <div class="detail-grid">
+      <div>
+        <div class="info-block">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>Umumiy ma'lumot</h3>
+            <div class="rating">${ICONS.star} ${h.rating} <span style="color:var(--fg-mute);font-weight:400;">(${Math.floor(h.rating*67)} sharh)</span></div>
+          </div>
+          <p>${h.desc}</p>
+        </div>
+        <div class="info-block">
+          <h3>Qulayliklar</h3>
+          <ul class="facility-list">${h.facilities.map(f=>`<li>${ICONS.check} ${f}</li>`).join('')}</ul>
+        </div>
+        <div class="info-block">
+          <h3>Xonalar</h3>
+          ${h.rooms.map(r=>`
+            <div class="room-card">
+              <div><h5>${r.name}</h5><span class="small-note">${r.cap}</span></div>
+              <div style="display:flex;align-items:center;gap:14px;">
+                <span class="rp">${money(r.price)}<small style="font-weight:400;color:var(--fg-mute);"> / kecha</small></span>
+                <button class="btn btn-sm btn-primary" onclick="app.selectRoom('${h.id}','${r.name.replace(/'/g,"")}',${r.price})">Tanlash</button>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="info-block">
+          <h3>Mehmon sharhlari</h3>
+          <div class="grid-cards">
+            ${TESTIMONIALS.map(t=>`<div class="review-card"><div class="stars">${starsHtml(5)}</div><p style="color:var(--fg-mute);">"${t.text}"</p><div class="review-who"><img src="${t.avatar}"><b>${t.name}</b></div></div>`).join('')}
+          </div>
+        </div>
+        <div class="info-block">
+          <h3>Joylashuv</h3>
+          <img src="${IMG.map}" alt="Xarita" style="border-radius:14px;height:220px;object-fit:cover;">
+        </div>
+      </div>
+      <div class="sticky-box">
+        <p class="eyebrow">Boshlang'ich narx</p>
+        <h3 style="margin:6px 0 16px;">${money(h.price)}<span style="font-size:14px;font-weight:400;color:var(--fg-mute);"> / kecha</span></h3>
+        <button class="btn btn-primary btn-block" onclick="app.selectRoom('${h.id}','${h.rooms[0].name.replace(/'/g,"")}',${h.rooms[0].price})">Hozir band qilish</button>
+        <button class="btn btn-outline btn-block" style="margin-top:10px;" onclick="app.wish('${h.id}')">${isWished(h.id)?'Sevimlilardan olib tashlash':'Sevimlilarga saqlash'}</button>
+        <hr class="dash">
+        <p class="small-note">Bekor qilish siyosati: Bron qilingandan 48 soat oldin bepul bekor qilish mumkin.</p>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: BOOKING
+========================================================= */
+function pageBooking(hotelId){
+  const h = findHotel(hotelId) || (state.bookingDraft && findHotel(state.bookingDraft.hotelId));
+  if(!h) return page404();
+  const draft = state.bookingDraft || {};
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BRON QILISH</div><h1>Sayohatingizni yakunlang</h1></div></div>
+  <div class="container" style="padding:36px 24px;max-width:900px;">
+    ${stepsHtml(1)}
+    <div class="detail-grid">
+      <div>
+        <div class="info-block">
+          <h3>${h.name}</h3>
+          <p class="small-note" style="margin-bottom:16px;">${draft.roomName || h.rooms[0].name} • ${h.city}</p>
+          <div class="form-row"><label>Kirish sanasi</label><input type="date" id="bkCheckin"></div>
+          <div class="form-row"><label>Chiqish sanasi</label><input type="date" id="bkCheckout"></div>
+          <div class="form-row"><label>Mehmonlar soni</label>
+            <select id="bkGuests"><option>1 mehmon</option><option selected>2 mehmon</option><option>3 mehmon</option><option>4 mehmon</option></select>
+          </div>
+          <div class="form-row"><label>Xona turi</label>
+            <select id="bkRoom">${h.rooms.map(r=>`<option value="${r.name.replace(/'/g,"")}|${r.price}" ${draft.roomName===r.name?'selected':''}>${r.name} — ${money(r.price)}</option>`).join('')}</select>
+          </div>
+          <div class="form-row"><label>Maxsus so'rovlar (ixtiyoriy)</label><textarea rows="3" placeholder="Masalan: yuqori qavat, erta check-in..."></textarea></div>
+        </div>
+      </div>
+      <div class="sticky-box">
+        <h4 style="margin-bottom:14px;">Narx tafsiloti</h4>
+        <div class="ticket-row"><span>Xona narxi</span><b id="sumRoom">${money(draft.price||h.rooms[0].price)}</b></div>
+        <div class="ticket-row"><span>Xizmat haqi</span><b>${money(18)}</b></div>
+        <div class="ticket-row"><span>Soliqlar</span><b>${money(12)}</b></div>
+        <div class="ticket-row" style="font-size:16px;"><span>Jami</span><b id="sumTotal">${money((draft.price||h.rooms[0].price)+30)}</b></div>
+        <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="app.confirmBooking('${h.id}')">Bronni tasdiqlash ${ICONS.arrow}</button>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+function stepsHtml(activeIdx){
+  const steps = ["Bron ma'lumotlari","To'lov","Tasdiqlash"];
+  return `<div class="steps-row">${steps.map((s,i)=>{
+    const n=i+1;
+    const cls = n<activeIdx?'done':n===activeIdx?'now':'';
+    return `<div class="step ${cls}"><div class="step-num">${n<activeIdx?'✓':n}</div><span class="step-label">${s}</span></div>${i<steps.length-1?'<div class="step-line"></div>':''}`;
+  }).join('')}</div>`;
+}
+
+/* =========================================================
+   PAGE: PAYMENT
+========================================================= */
+function pagePayment(){
+  if(!state.bookingDraft){ nav('/hotels'); return ''; }
+  const d = state.bookingDraft;
+  const h = findHotel(d.hotelId);
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">TO'LOV</div><h1>To'lovni yakunlang</h1></div></div>
+  <div class="container" style="padding:36px 24px;max-width:900px;">
+    ${stepsHtml(2)}
+    <div class="detail-grid">
+      <div class="info-block" style="margin:0;">
+        <h3>To'lov usuli</h3>
+        <div class="chip-row" style="margin-bottom:18px;">
+          <span class="chip active" id="payCard">💳 Karta</span>
+          <span class="chip" onclick="toast('Onlayn hamyon tez orada!')">📱 Onlayn hamyon</span>
+        </div>
+        <div class="form-row"><label>Karta raqami</label><input type="text" placeholder="4111 1111 1111 1111" maxlength="19"></div>
+        <div style="display:flex;gap:14px;">
+          <div class="form-row" style="flex:1;"><label>Amal qilish muddati</label><input type="text" placeholder="MM/YY"></div>
+          <div class="form-row" style="flex:1;"><label>CVV</label><input type="text" placeholder="123" maxlength="3"></div>
+        </div>
+        <div class="form-row"><label>Karta egasining ismi</label><input type="text" placeholder="${state.user?state.user.name:'Ism Familiya'}"></div>
+      </div>
+      <div class="sticky-box">
+        <h4 style="margin-bottom:14px;">Buyurtma xulosasi</h4>
+        <div class="ticket-row"><span>${h.name}</span></div>
+        <div class="ticket-row"><span>Xona</span><b>${d.roomName}</b></div>
+        <div class="ticket-row"><span>Jami to'lov</span><b>${money(d.price+30)}</b></div>
+        <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="app.confirmPayment()">To'lovni tasdiqlash ${ICONS.arrow}</button>
+        <p class="small-note" style="text-align:center;margin-top:10px;">🔒 To'lovingiz xavfsiz shifrlangan</p>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: SUCCESS
+========================================================= */
+function pageSuccess(){
+  const b = state.bookings[state.bookings.length-1];
+  if(!b) return page404();
+  const h = findHotel(b.hotelId);
+  return `
+  <div class="container success-wrap">
+    <div class="success-icon">${ICONS.check}</div>
+    <h1>Bron muvaffaqiyatli tasdiqlandi!</h1>
+    <p style="color:var(--fg-mute);margin-top:10px;">Sayohatingiz haqidagi ma'lumotlar quyida keltirilgan. Elektron pochtangizga ham tasdiqlash xati yuborildi.</p>
+    <div class="ticket">
+      <div class="ticket-row"><span>Bron raqami</span><b>${b.id}</b></div>
+      <div class="ticket-row"><span>Mehmonxona</span><b>${h.name}</b></div>
+      <div class="ticket-row"><span>Xona</span><b>${b.roomName}</b></div>
+      <div class="ticket-row"><span>Jami to'lov</span><b>${money(b.price+30)}</b></div>
+      <div class="ticket-row"><span>Holat</span><b style="color:var(--ok);">Tasdiqlangan</b></div>
+      <div class="qr"></div>
+      <p class="small-note" style="text-align:center;">QR kodni check-in vaqtida ko'rsating</p>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="nav('/bookings')">Sayohatlarim ${ICONS.arrow}</button>
+      <button class="btn btn-outline" onclick="toast('Chipta yuklab olindi (demo)')">Chiptani yuklab olish</button>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: LOGIN / REGISTER
+========================================================= */
+function pageLogin(){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Xush kelibsiz</h2>
+      <p class="sub">Hisobingizga kirib, sayohatlaringizni boshqaring</p>
+      <div class="form-row"><label>Email</label><input id="liEmail" type="email" placeholder="siz@example.com" value="demo@tripnest.uz"></div>
+      <div class="form-row"><label>Parol</label><input id="liPass" type="password" placeholder="••••••••" value="demo123"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <label class="form-check"><input type="checkbox"> Meni eslab qol</label>
+        <a href="#" style="font-size:13px;color:var(--coral);font-weight:700;" onclick="toast('Parolni tiklash havolasi yuborildi (demo)');return false;">Parolni unutdingizmi?</a>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="app.login()">Kirish</button>
+      <div class="divider-text">yoki</div>
+      <button class="btn btn-outline btn-block" onclick="toast('Demo rejimda ijtimoiy kirish mavjud emas')">Google orqali kirish</button>
+      <p class="auth-alt">Hisobingiz yo'qmi? <a href="#/register">Ro'yxatdan o'ting</a></p>
+      <p class="auth-alt">Admin panelga kirmoqchimisiz? <a href="#/admin">Admin panel</a></p>
+    </div>
+  </div>`;
+}
+function pageRegister(){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Hisob yarating</h2>
+      <p class="sub">TripNest bilan sayohatni boshlang</p>
+      <div class="form-row"><label>To'liq ism</label><input id="reName" type="text" placeholder="Ism Familiya"></div>
+      <div class="form-row"><label>Email</label><input id="reEmail" type="email" placeholder="siz@example.com"></div>
+      <div class="form-row"><label>Parol</label><input id="rePass" type="password" placeholder="••••••••"></div>
+      <div class="form-row"><label>Parolni tasdiqlang</label><input id="rePass2" type="password" placeholder="••••••••"></div>
+      <div class="form-row"><label>Profil rasmi (ixtiyoriy URL)</label><input id="reAvatar" type="text" placeholder="https://..."></div>
+      <button class="btn btn-primary btn-block" onclick="app.register()">Ro'yxatdan o'tish</button>
+      <p class="auth-alt">Hisobingiz bormi? <a href="#/login">Kirish</a></p>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   PAGE: DASHBOARD
+========================================================= */
+function dashSide(active){
+  const items = [["dashboard","Bosh sahifa"],["bookings","Bronlarim"],["wishlist","Sevimlilar"],["profile","Profil"],["messages","Xabarlar"]];
+  return `<nav class="dash-side">${items.map(([r,l])=>`<a href="#/${r}" class="${active===r?'active':''}">${l}</a>`).join('')}
+    <a href="#/" onclick="app.logout();return false;" style="color:var(--coral);">Chiqish</a></nav>`;
+}
+function pageDashboard(){
+  const u = state.user;
+  const upcoming = state.bookings.filter(b=>b.status==='upcoming');
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">DASHBOARD</div><h1>Xush kelibsiz, ${u.name.split(' ')[0]}!</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="dash-layout">
+      ${dashSide('dashboard')}
+      <div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="num">${state.bookings.length}</div><div class="lbl">Jami bronlar</div></div>
+          <div class="stat-card"><div class="num">${upcoming.length}</div><div class="lbl">Kelayotgan sayohatlar</div></div>
+          <div class="stat-card"><div class="num">${state.wishlist.length}</div><div class="lbl">Saqlangan joylar</div></div>
+          <div class="stat-card"><div class="num">${DESTINATIONS.length}</div><div class="lbl">Kashf etilgan yo'nalishlar</div></div>
+        </div>
+        <div class="section-head"><h2 style="font-size:22px;">Kelayotgan sayohatlar</h2><a href="#/bookings" class="btn btn-ghost btn-sm">Barchasi</a></div>
+        ${upcoming.length ? upcoming.slice(0,3).map(bookingRow).join('') : `<div class="empty-state"><div class="ic">🧳</div><h3>Hali bron qilinmagan</h3><p>Sayohatingizni hoziroq rejalashtiring.</p><a href="#/hotels" class="btn btn-primary" style="margin-top:14px;">Mehmonxona qidirish</a></div>`}
+        <div class="section-head" style="margin-top:34px;"><h2 style="font-size:22px;">Sizga tavsiya etamiz</h2></div>
+        <div class="grid-cards">${DESTINATIONS.slice(0,3).map(destCard).join('')}</div>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+function pageBookings(){
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">DASHBOARD / BRONLARIM</div><h1>Sayohatlarim</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="dash-layout">
+      ${dashSide('bookings')}
+      <div>
+        ${state.bookings.length ? state.bookings.map(bookingRow).join('') : `<div class="empty-state"><div class="ic">🧳</div><h3>Hali bron yo'q</h3><p>Birinchi sayohatingizni bron qiling.</p><a href="#/hotels" class="btn btn-primary" style="margin-top:14px;">Mehmonxonalarni ko'rish</a></div>`}
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+function bookingRow(b){
+  const h = findHotel(b.hotelId);
+  const cls = b.status==='upcoming'?'status-upcoming':b.status==='past'?'status-past':'status-cancelled';
+  const label = b.status==='upcoming'?'Kelayotgan':b.status==='past'?"O'tgan":'Bekor qilingan';
+  return `
+  <div class="book-row">
+    <div class="binfo">
+      <img src="${h.img}" alt="">
+      <div>
+        <h5 style="margin-bottom:4px;">${h.name}</h5>
+        <span class="small-note">${b.id} • ${b.roomName}</span>
+      </div>
+    </div>
+    <span class="status-pill ${cls}">${label}</span>
+    <div style="display:flex;gap:8px;">
+      ${b.status==='upcoming'?`<button class="mini-btn danger" onclick="app.cancelBooking('${b.id}')">Bekor qilish</button>`:''}
+      <button class="mini-btn" onclick="toast('Hisob-faktura yuklab olindi (demo)')">Invoys</button>
+    </div>
+  </div>`;
+}
+function pageWishlist(){
+  const items = [...HOTELS, ...DESTINATIONS].filter(x=>state.wishlist.includes(x.id));
+  const body = items.length ? `<div class="grid-cards">${items.map(x=>x.price!==undefined?hotelCard(x):destCard(x)).join('')}</div>`
+    : `<div class="empty-state"><div class="ic">🤍</div><h3>Sevimlilar ro'yxati bo'sh</h3><p>Yoqqan joylarni yurak belgisi orqali saqlang.</p><a href="#/explore" class="btn btn-primary" style="margin-top:14px;">Kashf etishni boshlash</a></div>`;
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">SEVIMLILAR</div><h1>Saqlangan joylar</h1></div></div>
+  <div class="container" style="padding:36px 24px;">${body}</div>
+  ${footerHtml()}
+  `;
+}
+function pageProfile(){
+  const u = state.user;
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">DASHBOARD / PROFIL</div><h1>Profil sozlamalari</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="dash-layout">
+      ${dashSide('profile')}
+      <div>
+        <div class="info-block" style="max-width:520px;">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px;">
+            <img src="${u.avatar}" style="width:76px;height:76px;border-radius:50%;object-fit:cover;">
+            <div><h3>${u.name}</h3><p class="small-note">${u.email}</p></div>
+          </div>
+          <div class="form-row"><label>To'liq ism</label><input type="text" value="${u.name}"></div>
+          <div class="form-row"><label>Email</label><input type="email" value="${u.email}"></div>
+          <div class="form-row"><label>Telefon raqami</label><input type="text" placeholder="+998 90 123 45 67"></div>
+          <button class="btn btn-primary" onclick="toast('Profil yangilandi!')">O'zgarishlarni saqlash</button>
+        </div>
+        <hr class="dash" style="max-width:520px;">
+        <div class="info-block" style="max-width:520px;">
+          <h3>Sayohat tarixi</h3>
+          <p style="color:var(--fg-mute);">Jami bronlar: ${state.bookings.length} ta</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: MESSAGES
+========================================================= */
+function pageMessages(){
+  const active = state.chats[state.chatActive];
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">XABARLAR</div><h1>Xabarlar</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="chat-wrap">
+      <div class="chat-list">
+        ${Object.entries(state.chats).map(([id,c])=>`
+          <div class="chat-item ${id===state.chatActive?'active':''}" onclick="app.setChat('${id}')">
+            <img src="${c.avatar}"><div><b style="font-size:14px;">${c.name}</b><div class="small-note">${c.msgs[c.msgs.length-1].text.slice(0,30)}...</div></div>
+          </div>`).join('')}
+      </div>
+      <div class="chat-main">
+        <div class="chat-head"><img src="${active.avatar}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">${active.name}</div>
+        <div class="chat-body" id="chatBody">
+          ${active.msgs.map(m=>`<div class="bubble ${m.from==='me'?'me':'them'}">${m.text}</div>`).join('')}
+        </div>
+        <div class="chat-input">
+          <input id="chatInput" type="text" placeholder="Xabar yozing..." onkeydown="if(event.key==='Enter')app.sendChat()">
+          <button class="btn btn-primary btn-sm" onclick="app.sendChat()">Yuborish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: BLOG
+========================================================= */
+function pageBlog(){
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BLOG</div><h1>Sayohat jurnali</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="grid-cards">${BLOGS.map(blogCard).join('')}</div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+function pageBlogDetail(id){
+  const b = findBlog(id);
+  if(!b) return page404();
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BLOG / ${b.title.toUpperCase()}</div><h1>${b.title}</h1></div></div>
+  <div class="container" style="padding:36px 24px;max-width:760px;">
+    <img src="${b.img}" style="border-radius:16px;width:100%;height:340px;object-fit:cover;margin-bottom:26px;">
+    <span class="blog-cat">${b.cat}</span>
+    <p style="line-height:1.9;font-size:16.5px;margin-top:14px;color:var(--fg-mute);">${b.content}</p>
+    <a href="#/blog" class="btn btn-outline" style="margin-top:26px;">← Blogga qaytish</a>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: AI PLANNER
+========================================================= */
+function pageAIPlanner(){
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">AI SAYOHAT REJALASHTIRUVCHI</div><h1>AI bilan marshrut tuzing</h1></div></div>
+  <div class="container" style="padding:36px 24px;">
+    <div class="planner-form">
+      <div class="form-row"><label>Mamlakat</label><input id="apCountry" type="text" placeholder="Masalan: Yaponiya" value="Gretsiya"></div>
+      <div class="form-row"><label>Byudjet ($)</label><input id="apBudget" type="number" placeholder="1500" value="1500"></div>
+      <div class="form-row"><label>Kunlar soni</label><input id="apDays" type="number" placeholder="5" value="4"></div>
+      <div class="form-row"><label>Qiziqishlar</label>
+        <div class="chip-row" id="apInterests">
+          ${["Tarix","Tabiat","Gastronomiya","Plyaj","Sarguzasht","Madaniyat"].map(i=>`<span class="chip" onclick="this.classList.toggle('active')">${i}</span>`).join('')}
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="app.runPlanner()">Marshrut yaratish ✦</button>
+    </div>
+    <div id="plannerResult" style="margin-top:34px;max-width:760px;"></div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+
+/* =========================================================
+   PAGE: ADMIN
+========================================================= */
+function pageAdmin(){
+  const items = ["dashboard","users","hotels","destinations","bookings","payments","reviews","blog"];
+  const labels = {dashboard:"Boshqaruv paneli",users:"Foydalanuvchilar",hotels:"Mehmonxonalar",destinations:"Yo'nalishlar",bookings:"Bronlar",payments:"To'lovlar",reviews:"Sharhlar",blog:"Blog postlari"};
+  const active = routeParams().tab || "dashboard";
+  let main = "";
+  if(active==="dashboard"){
+    main = `
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num">${state.users.length}</div><div class="lbl">Foydalanuvchilar</div></div>
+        <div class="stat-card"><div class="num">${HOTELS.length}</div><div class="lbl">Mehmonxonalar</div></div>
+        <div class="stat-card"><div class="num">${state.bookings.length}</div><div class="lbl">Bronlar</div></div>
+        <div class="stat-card"><div class="num">${money(state.bookings.reduce((s,b)=>s+b.price+30,0))}</div><div class="lbl">Jami tushum</div></div>
+      </div>
+      <h3 style="margin-bottom:14px;">So'nggi bronlar</h3>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Mehmonxona</th><th>Xona</th><th>Narx</th><th>Holat</th></tr></thead>
+      <tbody>${state.bookings.slice(-5).reverse().map(b=>{const h=findHotel(b.hotelId);return `<tr><td>${b.id}</td><td>${h.name}</td><td>${b.roomName}</td><td>${money(b.price+30)}</td><td>${b.status}</td></tr>`}).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--fg-mute);">Hozircha bron yoq</td></tr>'}</tbody></table></div>`;
+  } else if(active==="users"){
+    main = `<h3 style="margin-bottom:14px;">Foydalanuvchilar</h3><div class="table-wrap"><table><thead><tr><th>Ism</th><th>Email</th><th>Amallar</th></tr></thead>
+      <tbody>${state.users.map(u=>`<tr><td>${u.name}</td><td>${u.email}</td><td><button class="mini-btn">Tahrirlash</button> <button class="mini-btn danger">O'chirish</button></td></tr>`).join('')}</tbody></table></div>`;
+  } else if(active==="hotels"){
+    main = `<h3 style="margin-bottom:14px;">Mehmonxonalar</h3><div class="table-wrap"><table><thead><tr><th>Nomi</th><th>Shahar</th><th>Narx</th><th>Reyting</th><th>Amallar</th></tr></thead>
+      <tbody>${HOTELS.map(h=>`<tr><td>${h.name}</td><td>${h.city}</td><td>${money(h.price)}</td><td>${h.rating}★</td><td><button class="mini-btn">Tahrirlash</button> <button class="mini-btn danger">O'chirish</button></td></tr>`).join('')}</tbody></table></div>`;
+  } else if(active==="destinations"){
+    main = `<h3 style="margin-bottom:14px;">Yo'nalishlar</h3><div class="table-wrap"><table><thead><tr><th>Nomi</th><th>Mamlakat</th><th>Kod</th><th>Amallar</th></tr></thead>
+      <tbody>${DESTINATIONS.map(d=>`<tr><td>${d.name}</td><td>${d.country}</td><td>${d.code}</td><td><button class="mini-btn">Tahrirlash</button> <button class="mini-btn danger">O'chirish</button></td></tr>`).join('')}</tbody></table></div>`;
+  } else if(active==="bookings"){
+    main = `<h3 style="margin-bottom:14px;">Barcha bronlar</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Mehmonxona</th><th>Narx</th><th>Holat</th><th>Amallar</th></tr></thead>
+      <tbody>${state.bookings.map(b=>{const h=findHotel(b.hotelId);return `<tr><td>${b.id}</td><td>${h.name}</td><td>${money(b.price+30)}</td><td>${b.status}</td><td><button class="mini-btn danger">Bekor qilish</button></td></tr>`}).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--fg-mute);">Bronlar yoq</td></tr>'}</tbody></table></div>`;
+  } else if(active==="payments"){
+    main = `<h3 style="margin-bottom:14px;">To'lovlar</h3><div class="table-wrap"><table><thead><tr><th>Bron ID</th><th>Summa</th><th>Usul</th><th>Holat</th></tr></thead>
+      <tbody>${state.bookings.map(b=>`<tr><td>${b.id}</td><td>${money(b.price+30)}</td><td>Karta</td><td style="color:var(--ok);">To'landi</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--fg-mute);">Tolovlar yoq</td></tr>'}</tbody></table></div>`;
+  } else if(active==="reviews"){
+    main = `<h3 style="margin-bottom:14px;">Sharhlar</h3><div class="table-wrap"><table><thead><tr><th>Foydalanuvchi</th><th>Reyting</th><th>Matn</th><th>Amallar</th></tr></thead>
+      <tbody>${TESTIMONIALS.map(t=>`<tr><td>${t.name}</td><td>5★</td><td>${t.text.slice(0,40)}...</td><td><button class="mini-btn danger">O'chirish</button></td></tr>`).join('')}</tbody></table></div>`;
+  } else if(active==="blog"){
+    main = `<h3 style="margin-bottom:14px;">Blog postlari</h3><div class="table-wrap"><table><thead><tr><th>Sarlavha</th><th>Kategoriya</th><th>Amallar</th></tr></thead>
+      <tbody>${BLOGS.map(b=>`<tr><td>${b.title}</td><td>${b.cat}</td><td><button class="mini-btn">Tahrirlash</button> <button class="mini-btn danger">O'chirish</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  return `
+  <div class="admin-layout">
+    <aside class="admin-side">
+      <a href="#/" style="color:#fff;font-family:var(--font-display);font-weight:700;font-size:19px;margin-bottom:18px;">TripNest Admin</a>
+      ${items.map(i=>`<a href="#/admin?tab=${i}" class="${active===i?'active':''}">${labels[i]}</a>`).join('')}
+      <hr style="border-color:rgba(255,255,255,.15);margin:14px 0;">
+      <a href="#/">← Saytga qaytish</a>
+    </aside>
+    <main class="admin-main">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+        <h2>${labels[active]}</h2>
+        <button class="btn btn-primary btn-sm" onclick="toast('Demo rejim: yangi element qoshildi')">+ Yangi qo'shish</button>
+      </div>
+      ${main}
+    </main>
+  </div>`;
+}
+
+/* =========================================================
+   PAGE: ABOUT / CONTACT / 404
+========================================================= */
+function pageAbout(){
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">BIZ HAQIMIZDA</div><h1>TripNest haqida</h1></div></div>
+  <div class="container" style="padding:50px 24px;max-width:760px;">
+    <p style="font-size:17px;line-height:1.8;color:var(--fg-mute);margin-bottom:20px;">TripNest — dunyo bo'ylab sayohatchilarni eng yaxshi mehmonxonalar va yo'nalishlar bilan bog'laydigan zamonaviy sayohat platformasi. Bizning maqsadimiz — har bir sayohatni sodda, qulay va unutilmas qilish.</p>
+    <p style="font-size:17px;line-height:1.8;color:var(--fg-mute);">2026-yilda tashkil topgan TripNest bugungi kunda 40,000 dan ortiq yo'nalish va minglab mehmonxonalarni o'z ichiga oladi, hamda sun'iy intellekt asosidagi sayohat rejalashtiruvchisi bilan noyob tajriba taqdim etadi.</p>
+    <div class="stat-grid" style="margin-top:34px;">
+      <div class="stat-card"><div class="num">40K+</div><div class="lbl">Yo'nalishlar</div></div>
+      <div class="stat-card"><div class="num">12K+</div><div class="lbl">Mehmonxonalar</div></div>
+      <div class="stat-card"><div class="num">2M+</div><div class="lbl">Mamnun mijozlar</div></div>
+      <div class="stat-card"><div class="num">180+</div><div class="lbl">Mamlakatlar</div></div>
+    </div>
+  </div>
+  ${footerHtml()}
+  `;
+}
+function pageContact(){
+  return `
+  <div class="page-hero"><div class="container"><div class="crumbs">ALOQA</div><h1>Biz bilan bog'laning</h1></div></div>
+  <div class="container" style="padding:50px 24px;max-width:560px;">
+    <div class="form-row"><label>Ism</label><input type="text" placeholder="Ismingiz"></div>
+    <div class="form-row"><label>Email</label><input type="email" placeholder="siz@example.com"></div>
+    <div class="form-row"><label>Xabar</label><textarea rows="5" placeholder="Xabaringizni yozing..."></textarea></div>
+    <button class="btn btn-primary" onclick="toast('Xabaringiz yuborildi! Tez orada javob beramiz.')">Xabar yuborish</button>
+  </div>
+  ${footerHtml()}
+  `;
+}
+function page404(){
+  return `
+  <div class="notfound">
+    <div class="code">404</div>
+    <h2 style="margin:14px 0 10px;">Sahifa topilmadi</h2>
+    <p style="color:var(--fg-mute);margin-bottom:24px;">Siz izlagan sahifa yo'q yoki ko'chirilgan.</p>
+    <a href="#/" class="btn btn-primary">Bosh sahifaga qaytish</a>
+  </div>`;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+function footerHtml(){
+  return `
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#/" class="logo" style="margin-bottom:14px;"><span class="logo-mark">${ICONS.logo}</span>TripNest</a>
+          <p style="max-width:280px;font-size:14px;line-height:1.6;">Dunyoni kashf eting. Mukammal safaringizni TripNest bilan rejalashtiring.</p>
+          <div class="social-row" style="margin-top:16px;">
+            <a href="#" onclick="return false;">𝕏</a><a href="#" onclick="return false;">f</a><a href="#" onclick="return false;">ig</a>
+          </div>
+        </div>
+        <div><h5>Tezkor havolalar</h5><a href="#/explore">Kashf etish</a><a href="#/hotels">Mehmonxonalar</a><a href="#/ai-planner">AI Reja</a><a href="#/blog">Blog</a></div>
+        <div><h5>Qo'llab-quvvatlash</h5><a href="#/contact">Aloqa</a><a href="#/about">Biz haqimizda</a><a href="#" onclick="toast('FAQ sahifasi tez orada');return false;">FAQ</a></div>
+        <div><h5>Huquqiy</h5><a href="#" onclick="toast('Demo sahifa');return false;">Maxfiylik siyosati</a><a href="#" onclick="toast('Demo sahifa');return false;">Foydalanish shartlari</a></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TripNest. Barcha huquqlar himoyalangan.</span>
+        <span>Yaratildi ✦ TripNest jamoasi</span>
+      </div>
+    </div>
+  </footer>`;
+}
+
+/* =========================================================
+   APP ACTIONS (exposed globally)
+========================================================= */
+const app = {
+  toggleDark(){ state.darkMode = !state.darkMode; document.body.classList.toggle('dark-mode', state.darkMode); render(); },
+  toggleBurger(){ state.navOpen = !state.navOpen; render(); },
+  wish(id){ toggleWish(id); },
+  homeSearch(){ const v=document.getElementById('homeSearch').value; state.exploreFilters.query=v||''; nav('/explore'); },
+  setExploreQuery(v){ state.exploreFilters.query=v; render(); document.querySelector('.filter-box input')?.focus(); },
+  setExploreCat(c){ state.exploreFilters.category=c; render(); },
+  setPrice(v){ state.hotelFilters.price=+v; render(); },
+  setRating(r){ state.hotelFilters.rating=r; render(); },
+  setCity(c){ state.hotelFilters.city=c; render(); },
+  resetHotelFilters(){ state.hotelFilters={price:2000,rating:0,city:''}; render(); },
+  selectRoom(hotelId, roomName, price){ if(!requireAuth()) return; state.bookingDraft = {hotelId, roomName, price}; nav('/booking/'+hotelId); },
+  confirmBooking(hotelId){
+    const room = document.getElementById('bkRoom').value.split('|');
+    const checkin = document.getElementById('bkCheckin').value;
+    const checkout = document.getElementById('bkCheckout').value;
+    if(!checkin || !checkout){ toast("Iltimos, sanalarni tanlang"); return; }
+    state.bookingDraft = {hotelId, roomName: room[0], price:+room[1], checkin, checkout};
+    nav('/payment');
+  },
+  confirmPayment(){
+    const d = state.bookingDraft;
+    const booking = {id: genBookingId(), hotelId: d.hotelId, roomName: d.roomName, price: d.price, status:'upcoming', checkin:d.checkin, checkout:d.checkout};
+    state.bookings.push(booking);
+    nav('/success');
+  },
+  login(){
+    const email = document.getElementById('liEmail').value.trim();
+    const pass = document.getElementById('liPass').value;
+    const u = state.users.find(u=>u.email===email && u.password===pass);
+    if(!u){ toast("Email yoki parol noto'g'ri"); return; }
+    state.user = u; toast("Xush kelibsiz, "+u.name+"!"); nav('/dashboard');
+  },
+  register(){
+    const name=document.getElementById('reName').value.trim();
+    const email=document.getElementById('reEmail').value.trim();
+    const pass=document.getElementById('rePass').value;
+    const pass2=document.getElementById('rePass2').value;
+    const avatar=document.getElementById('reAvatar').value.trim() || IMG.avatar3;
+    if(!name||!email||!pass){ toast("Barcha maydonlarni to'ldiring"); return; }
+    if(pass!==pass2){ toast("Parollar mos kelmadi"); return; }
+    if(state.users.find(u=>u.email===email)){ toast("Bu email allaqachon ro'yxatdan o'tgan"); return; }
+    const u = {name,email,password:pass,avatar};
+    state.users.push(u); state.user=u;
+    toast("Hisob yaratildi! Xush kelibsiz."); nav('/dashboard');
+  },
+  logout(){ state.user=null; toast("Tizimdan chiqdingiz"); nav('/'); },
+  cancelBooking(id){ const b=state.bookings.find(b=>b.id===id); if(b){ b.status='cancelled'; toast('Bron bekor qilindi'); render(); } },
+  setChat(id){ state.chatActive=id; render(); },
+  sendChat(){
+    const inp = document.getElementById('chatInput');
+    const v = inp.value.trim();
+    if(!v) return;
+    const c = state.chats[state.chatActive];
+    c.msgs.push({from:'me', text:v});
+    render();
+    setTimeout(()=>{ c.msgs.push({from:'them', text:"Rahmat! Tez orada javob beramiz. (avtomatik demo javob)"}); render(); }, 900);
+  },
+  runPlanner(){
+    const country = document.getElementById('apCountry').value || "Tanlangan mamlakat";
+    const budget = +document.getElementById('apBudget').value || 1000;
+    const days = +document.getElementById('apDays').value || 3;
+    const interests = [...document.querySelectorAll('#apInterests .chip.active')].map(c=>c.textContent);
+    const box = document.getElementById('plannerResult');
+    box.innerHTML = `<div class="loader-wrap"><div class="compass"></div><p>AI marshrut tuzmoqda...</p></div>`;
+    setTimeout(()=>{
+      const acts = ["Mahalliy bozorni kashf etish","Tarixiy markazga sayohat","Mashhur restoranda tushlik","Panoramik nuqtada gurish","Muzeyga tashrif","Sohilda dam olish","Mahalliy gid bilan tur"];
+      let html = `<h3 style="margin-bottom:16px;">${country} uchun ${days} kunlik marshrut <span style="color:var(--fg-mute);font-weight:400;font-size:14px;">(byudjet: ${money(budget)})</span></h3>`;
+      if(interests.length) html += `<div class="tag-row" style="margin-bottom:20px;">${interests.map(i=>`<span class="tag">${i}</span>`).join('')}</div>`;
+      for(let i=1;i<=days;i++){
+        html += `<div class="result-day"><h4>${i}-kun</h4>
+          <div class="result-item">${ICONS.pin} ${acts[(i*2)%acts.length]}</div>
+          <div class="result-item">${ICONS.pin} ${acts[(i*2+1)%acts.length]}</div>
+          <div class="result-item">${ICONS.pin} Mehmonxonaga qaytish va dam olish</div>
+        </div>`;
+      }
+      html += `<a href="#/hotels" class="btn btn-primary">Mos mehmonxonalarni ko'rish ${ICONS.arrow}</a>`;
+      box.innerHTML = html;
+    }, 1200);
+  }
+};
+
+/* =========================================================
+   INIT
+========================================================= */
+render();
+</script>
+</body>
+</html>
